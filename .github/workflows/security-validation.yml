@@ -30,6 +30,8 @@ jobs:
           grep -Fq "Referrer-Policy:" _headers
           grep -Fq "Permissions-Policy:" _headers
           grep -Fq "Content-Security-Policy:" _headers
+          test -f .assetsignore
+          grep -Fq "README.md" .assetsignore
       - name: Reject server-side Supabase secrets in browser code
         shell: bash
         run: |
