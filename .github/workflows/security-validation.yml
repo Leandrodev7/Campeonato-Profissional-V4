@@ -33,6 +33,9 @@ jobs:
           test -f .assetsignore
           grep -Fq "README.md" .assetsignore
           grep -Fq "wrangler.jsonc" .assetsignore
+          grep -Fq ".git/" .assetsignore
+          grep -Fq "node_modules/" .assetsignore
+          grep -Fq ".env*" .assetsignore
       - name: Validate Wrangler static assets configuration
         run: node -e "const c = JSON.parse(require('node:fs').readFileSync('wrangler.jsonc', 'utf8')); if (!c.name || !c.compatibility_date || c.assets?.directory !== './') process.exit(1)"
       - name: Validate Cloudflare deployment bundle without publishing
