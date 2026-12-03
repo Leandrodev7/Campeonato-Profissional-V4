@@ -317,7 +317,7 @@ function removeTeam(id) {
 
   const t = data.times[index];
 
-  if (!confirm(`Remover ${escaparHTML(t.nome)}? Isso vai reiniciar o campeonato atual.`)) {
+  if (!confirm(`Remover ${t.nome}? Isso vai reiniciar o campeonato atual.`)) {
     return;
   }
 
@@ -425,7 +425,7 @@ function abrirPerfil(timeId) {
           };
 
           const pl =
-            j.golsCasa !== null ? `${j.golsCasa} x ${j.golsFora}` : "— x —";
+            j.golsCasa !== null ? `${escaparHTML(j.golsCasa)} x ${escaparHTML(j.golsFora)}` : "— x —";
 
           return `
             <div class="rodada" style="margin:6px 0;padding:10px">
@@ -473,7 +473,7 @@ function abrirPerfil(timeId) {
 
     ${
       jog.length
-        ? jog.map((j) => `<p>• ${escaparHTML(j.nome)} — ${j.gols} gols</p>`).join("")
+        ? jog.map((j) => `<p>• ${escaparHTML(j.nome)} — ${escaparHTML(j.gols)} gols</p>`).join("")
         : "<p>Sem jogadores</p>"
     }
 
@@ -1233,7 +1233,7 @@ function encerrarTemporada() {
 
   if (
     !confirm(
-      `Encerrar a temporada ${data.temporadaAtual}?\n\nCampeão: ${escaparHTML(campeao.nome)}\n\nOs jogos e a classificação ficarão guardados no histórico, e um backup será baixado automaticamente.`,
+      `Encerrar a temporada ${data.temporadaAtual}?\n\nCampeão: ${campeao.nome}\n\nOs jogos e a classificação ficarão guardados no histórico, e um backup será baixado automaticamente.`,
     )
   ) {
     return;
@@ -1325,7 +1325,7 @@ function verTemporadaArquivada(indice) {
   const placar = (j) =>
     j.golsCasa === null || j.golsFora === null
       ? "— x —"
-      : `${j.golsCasa} x ${j.golsFora}`;
+      : `${escaparHTML(j.golsCasa)} x ${escaparHTML(j.golsFora)}`;
 
   const linhaJogo = (j) => `
     <div class="jogo-info">
@@ -1352,9 +1352,9 @@ function verTemporadaArquivada(indice) {
           .map(
             (t, i) => `
               <tr>
-                <td>${i + 1}</td><td>${escaparHTML(t.nome)}</td><td>${t.pts}</td>
-                <td>${t.j}</td><td>${t.v}</td><td>${t.e}</td><td>${t.d}</td>
-                <td>${t.gp}</td><td>${t.gc}</td><td>${t.sg}</td>
+                <td>${i + 1}</td><td>${escaparHTML(t.nome)}</td><td>${escaparHTML(t.pts)}</td>
+                <td>${escaparHTML(t.j)}</td><td>${escaparHTML(t.v)}</td><td>${escaparHTML(t.e)}</td><td>${escaparHTML(t.d)}</td>
+                <td>${escaparHTML(t.gp)}</td><td>${escaparHTML(t.gc)}</td><td>${escaparHTML(t.sg)}</td>
               </tr>
             `,
           )
@@ -1398,7 +1398,7 @@ function verTemporadaArquivada(indice) {
   const artilhariaHTML = jogadoresArq.length
     ? [...jogadoresArq]
         .sort((a, b) => b.gols - a.gols)
-        .map((j) => `<p>• ${escaparHTML(j.nome)} — ${j.gols} gols</p>`)
+        .map((j) => `<p>• ${escaparHTML(j.nome)} — ${escaparHTML(j.gols)} gols</p>`)
         .join("")
     : "<p style='color:#999'>Nenhum artilheiro registrado</p>";
 
@@ -1707,10 +1707,10 @@ function render() {
                 : ""
             }
 
-            <div class="pts">${t.pts} pts • ${t.j} jogos</div>
+            <div class="pts">${escaparHTML(t.pts)} pts • ${escaparHTML(t.j)} jogos</div>
 
             <div style="font-size:13px;color:#9ca3af;margin-top:4px">
-              V:${t.v} E:${t.e} D:${t.d}
+              V:${escaparHTML(t.v)} E:${escaparHTML(t.e)} D:${escaparHTML(t.d)}
             </div>
 
             <button
@@ -1751,7 +1751,7 @@ function render() {
             <td>${i + 1}</td>
             <td>${escaparHTML(j.nome)}</td>
             <td>${escaparHTML(time?.nome || "-")}</td>
-            <td>${j.gols}</td>
+            <td>${escaparHTML(j.gols)}</td>
             <td>
               <button class="del" onclick="delJogador(${Number(j.id)})">
                 Excluir
@@ -1771,7 +1771,7 @@ function render() {
           .map(
             (h, i) => `
               <div class="historico-item">
-                <h4 class="destaque">🏆 Temporada ${h.temporada}</h4>
+                <h4 class="destaque">🏆 Temporada ${escaparHTML(h.temporada)}</h4>
 
                 <p>Campeão: ${escaparHTML(h.campeao?.nome || "-")}</p>
 
@@ -1872,14 +1872,14 @@ function renderTabelasAba() {
                     <tr>
                       <td>${i + 1}</td>
                       <td>${escaparHTML(t.nome)}</td>
-                      <td>${t.pts}</td>
-                      <td>${t.j}</td>
-                      <td>${t.v}</td>
-                      <td>${t.e}</td>
-                      <td>${t.d}</td>
-                      <td>${t.gp}</td>
-                      <td>${t.gc}</td>
-                      <td>${t.sg}</td>
+                      <td>${escaparHTML(t.pts)}</td>
+                      <td>${escaparHTML(t.j)}</td>
+                      <td>${escaparHTML(t.v)}</td>
+                      <td>${escaparHTML(t.e)}</td>
+                      <td>${escaparHTML(t.d)}</td>
+                      <td>${escaparHTML(t.gp)}</td>
+                      <td>${escaparHTML(t.gc)}</td>
+                      <td>${escaparHTML(t.sg)}</td>
                     </tr>
                   `,
                   )
@@ -1952,14 +1952,14 @@ function renderTabelasAba() {
                   <tr class="${pos}">
                     <td>${i + 1}</td>
                     <td>${escaparHTML(t.nome)}</td>
-                    <td>${t.pts}</td>
-                    <td>${t.j}</td>
-                    <td>${t.v}</td>
-                    <td>${t.e}</td>
-                    <td>${t.d}</td>
-                    <td>${t.gp}</td>
-                    <td>${t.gc}</td>
-                    <td>${t.sg}</td>
+                    <td>${escaparHTML(t.pts)}</td>
+                    <td>${escaparHTML(t.j)}</td>
+                    <td>${escaparHTML(t.v)}</td>
+                    <td>${escaparHTML(t.e)}</td>
+                    <td>${escaparHTML(t.d)}</td>
+                    <td>${escaparHTML(t.gp)}</td>
+                    <td>${escaparHTML(t.gc)}</td>
+                    <td>${escaparHTML(t.sg)}</td>
                     <td><div class="forma">${forma}</div></td>
                   </tr>
                 `;
@@ -2023,7 +2023,7 @@ function renderRodadasAba() {
           <div class="rodada">
             <h3>
               ${rodada.grupo ? escaparHTML(rodada.grupo) + " - " : ""}
-              Rodada ${rodada.numero}
+              Rodada ${escaparHTML(rodada.numero)}
             </h3>
         `;
 
@@ -2046,7 +2046,7 @@ function renderRodadasAba() {
                 ${
                   jogo.golsCasa === null
                     ? "— x —"
-                    : jogo.golsCasa + " x " + jogo.golsFora
+                    : escaparHTML(jogo.golsCasa) + " x " + escaparHTML(jogo.golsFora)
                 }
               </span>
 
@@ -2115,7 +2115,7 @@ function renderRodadasAba() {
                 ${
                   jogo.golsCasa === null
                     ? "— x —"
-                    : jogo.golsCasa + " x " + jogo.golsFora
+                    : escaparHTML(jogo.golsCasa) + " x " + escaparHTML(jogo.golsFora)
                 }
               </span>
 
