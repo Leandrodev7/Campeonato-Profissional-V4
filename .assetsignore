@@ -28,3 +28,5 @@ folderico-fld_0c45c753.ico
 # Wrangler configuration is intentionally not published
 
 # Dry-run do Wrangler validado em CI
+
+# Metadados do Git e arquivos locais nunca sao publicados
