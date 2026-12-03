@@ -31,11 +31,12 @@ jobs:
           grep -Fq "Permissions-Policy:" _headers
           grep -Fq "Content-Security-Policy:" _headers
           test -f .assetsignore
-          grep -Fxq "README.md" .assetsignore
-          grep -Fxq "wrangler.jsonc" .assetsignore
-          grep -Fxq ".git/" .assetsignore
-          grep -Fxq "node_modules/" .assetsignore
-          grep -Fxq ".env*" .assetsignore
+          grep -Fxq "*" .assetsignore
+          grep -Fxq "!index.html" .assetsignore
+          grep -Fxq "!script.js" .assetsignore
+          grep -Fxq "!style.css" .assetsignore
+          grep -Fxq "!sitemap.xml" .assetsignore
+          grep -Fxq "!_headers" .assetsignore
       - name: Validate Wrangler static assets configuration
         run: node -e "const c = JSON.parse(require('node:fs').readFileSync('wrangler.jsonc', 'utf8')); if (!c.name || !c.compatibility_date || c.assets?.directory !== './') process.exit(1)"
       - name: Validate Cloudflare deployment bundle without publishing
