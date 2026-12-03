@@ -26,6 +26,8 @@ jobs:
           node-version: "22"
       - name: Validate JavaScript syntax
         run: node --check script.js
+      - name: Run XSS escaping regression tests
+        run: node --test tests/xss.test.cjs
       - name: Validate Cloudflare security headers
         shell: bash
         run: |
