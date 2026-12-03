@@ -13,3 +13,5 @@ folderico-fld_0c45c753.ico
 # Validado pelo workflow security-validation
 
 # Wrangler configuration is intentionally not published
+
+# Dry-run do Wrangler validado em CI
