@@ -1,24 +1,7 @@
-# Arquivos de desenvolvimento, metadados e segredos locais
-.git/
-**/.git/**
-node_modules/
-**/node_modules/**
-.github/
-.vscode/
-.wrangler/
-.dev.vars*
-.env*
-*.pem
-*.key
-*.p12
-*.pfx
-*.log
-*.bak
-*.tmp
-*.map
-.DS_Store
-README.md
-wrangler.jsonc
-desktop.ini
-folderico-fld_0c45c753.ico
-.assetsignore
+# Lista permitida: somente os arquivos necessários ao site
+*
+!index.html
+!script.js
+!style.css
+!sitemap.xml
+!_headers
