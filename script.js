@@ -13,7 +13,25 @@ const LINHA_ID = 1;
 
 const STORAGE_KEY = "campeonato_profissional_v23";
 
-let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+let armazenamentoLocalCorrompido = false;
+let data = {};
+
+try {
+  const conteudoLocal = localStorage.getItem(STORAGE_KEY);
+
+  if (conteudoLocal !== null) {
+    const dadosLocais = JSON.parse(conteudoLocal);
+
+    if (!dadosLocais || typeof dadosLocais !== "object" || Array.isArray(dadosLocais)) {
+      throw new Error("Estrutura local inválida.");
+    }
+
+    data = dadosLocais;
+  }
+} catch (erro) {
+  armazenamentoLocalCorrompido = true;
+  console.error("Os dados locais não puderam ser lidos. O conteúdo original foi preservado.", erro);
+}
 
 /* Estado da nuvem */
 let nuvemAtiva =
@@ -97,6 +115,11 @@ function validarEstrutura() {
 validarEstrutura();
 
 function save() {
+  if (armazenamentoLocalCorrompido && !servidorCarregado) {
+    alert("O armazenamento local está corrompido. Para evitar perda de dados, a gravação foi bloqueada até que o sistema consiga recuperar os dados do servidor.");
+    return;
+  }
+
   validarEstrutura();
 
   // Visitante não pode alterar nada: descarta a mudança e recarrega do servidor
@@ -1472,6 +1495,12 @@ async function importarDados() {
     return;
   }
 
+  if (arquivo.size > 5 * 1024 * 1024) {
+    alert("O arquivo de backup excede o limite de 5 MB.");
+    document.getElementById("arquivoImportar").value = "";
+    return;
+  }
+
   if (!supa || !servidorCarregado) {
     alert("O servidor ainda não está pronto. Aguarde e tente novamente.");
     return;
@@ -1534,6 +1563,7 @@ async function importarDados() {
 
   leitor.onerror = () => {
     alert("Não foi possível ler o arquivo.");
+    document.getElementById("arquivoImportar").value = "";
   };
 
   leitor.readAsText(arquivo);
@@ -2572,6 +2602,7 @@ async function carregarDoServidor(forcar = false) {
       }
 
       servidorCarregado = true;
+      armazenamentoLocalCorrompido = false;
       atualizarBarra();
       return;
     }
@@ -2580,6 +2611,7 @@ async function carregarDoServidor(forcar = false) {
     validarEstrutura();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     servidorCarregado = true;
+    armazenamentoLocalCorrompido = false;
     render();
     atualizarBarra();
   } catch (err) {
