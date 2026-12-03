@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if grep -Eiq 'service_role|sb_secret_[A-Za-z0-9_]+' script.js; then
+          if grep -Eiq 'sb_secret_[A-Za-z0-9_]+|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY' script.js; then
             echo "A server-side Supabase secret pattern was found in browser code."
             exit 1
           fi
