@@ -26,6 +26,16 @@ let ultimaAtualizacaoServidor = null;
 let enviando = false;
 let reenviar = false;
 
+function escaparHTML(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, (caractere) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[caractere]);
+}
+
 function validarEstrutura() {
   if (!data || typeof data !== "object") data = {};
   if (!data.temporadaAtual) data.temporadaAtual = "2026";
@@ -307,7 +317,7 @@ function removeTeam(id) {
 
   const t = data.times[index];
 
-  if (!confirm(`Remover ${t.nome}? Isso vai reiniciar o campeonato atual.`)) {
+  if (!confirm(`Remover ${escaparHTML(t.nome)}? Isso vai reiniciar o campeonato atual.`)) {
     return;
   }
 
@@ -419,9 +429,9 @@ function abrirPerfil(timeId) {
 
           return `
             <div class="rodada" style="margin:6px 0;padding:10px">
-              ${j.fase}
-              ${j.n ? "Rod." + j.n : ""}:
-              ${c.nome} ${pl} ${f.nome}
+              ${escaparHTML(j.fase)}
+              ${j.n ? "Rod." + escaparHTML(j.n) : ""}:
+              ${escaparHTML(c.nome)} ${pl} ${escaparHTML(f.nome)}
             </div>
           `;
         })
@@ -430,12 +440,12 @@ function abrirPerfil(timeId) {
 
   document.getElementById("conteudoPerfil").innerHTML = `
     <h2 style="text-align:center;color:#22c55e;margin-bottom:16px">
-      ${t.nome}
+      ${escaparHTML(t.nome)}
     </h2>
 
     ${
       t.cidade
-        ? `<p style="text-align:center;color:#8b949e">${t.cidade}</p>`
+        ? `<p style="text-align:center;color:#8b949e">${escaparHTML(t.cidade)}</p>`
         : ""
     }
 
@@ -463,7 +473,7 @@ function abrirPerfil(timeId) {
 
     ${
       jog.length
-        ? jog.map((j) => `<p>• ${j.nome} — ${j.gols} gols</p>`).join("")
+        ? jog.map((j) => `<p>• ${escaparHTML(j.nome)} — ${j.gols} gols</p>`).join("")
         : "<p>Sem jogadores</p>"
     }
 
@@ -1223,7 +1233,7 @@ function encerrarTemporada() {
 
   if (
     !confirm(
-      `Encerrar a temporada ${data.temporadaAtual}?\n\nCampeão: ${campeao.nome}\n\nOs jogos e a classificação ficarão guardados no histórico, e um backup será baixado automaticamente.`,
+      `Encerrar a temporada ${data.temporadaAtual}?\n\nCampeão: ${escaparHTML(campeao.nome)}\n\nOs jogos e a classificação ficarão guardados no histórico, e um backup será baixado automaticamente.`,
     )
   ) {
     return;
@@ -1342,7 +1352,7 @@ function verTemporadaArquivada(indice) {
           .map(
             (t, i) => `
               <tr>
-                <td>${i + 1}</td><td>${t.nome}</td><td>${t.pts}</td>
+                <td>${i + 1}</td><td>${escaparHTML(t.nome)}</td><td>${t.pts}</td>
                 <td>${t.j}</td><td>${t.v}</td><td>${t.e}</td><td>${t.d}</td>
                 <td>${t.gp}</td><td>${t.gc}</td><td>${t.sg}</td>
               </tr>
@@ -1356,7 +1366,7 @@ function verTemporadaArquivada(indice) {
   let jogosHTML = "";
 
   fasesArq.forEach((fase) => {
-    jogosHTML += `<span class="fase-badge">${fase.nome}</span>`;
+    jogosHTML += `<span class="fase-badge">${escaparHTML(fase.nome)}</span>`;
 
     if (fase.tipo === "PONTOS_CORRIDOS") {
       (fase.rodadas || []).forEach((r) => {
@@ -1377,7 +1387,7 @@ function verTemporadaArquivada(indice) {
 
         jogosHTML += `
           <div class="rodada">
-            <h3>🔥 ${etapa.nome}</h3>
+            <h3>🔥 ${escaparHTML(etapa.nome)}</h3>
             ${jogos.map(linhaJogo).join("")}
           </div>
         `;
@@ -1388,7 +1398,7 @@ function verTemporadaArquivada(indice) {
   const artilhariaHTML = jogadoresArq.length
     ? [...jogadoresArq]
         .sort((a, b) => b.gols - a.gols)
-        .map((j) => `<p>• ${j.nome} — ${j.gols} gols</p>`)
+        .map((j) => `<p>• ${escaparHTML(j.nome)} — ${j.gols} gols</p>`)
         .join("")
     : "<p style='color:#999'>Nenhum artilheiro registrado</p>";
 
@@ -1686,14 +1696,14 @@ function render() {
     grid.innerHTML = tabela
       .map(
         (t, i) => `
-          <div class="time-card" onclick="abrirPerfil('${t.id}')">
+          <div class="time-card" onclick="abrirPerfil(${escaparHTML(JSON.stringify(String(t.id)))})">
             <div class="pos">${realizados > 0 ? i + 1 + "º" : "-"}</div>
 
-            <div class="nome">${t.nome}</div>
+            <div class="nome">${escaparHTML(t.nome)}</div>
 
             ${
               t.cidade
-                ? `<div style="font-size:13px;color:#8b949e">${t.cidade}</div>`
+                ? `<div style="font-size:13px;color:#8b949e">${escaparHTML(t.cidade)}</div>`
                 : ""
             }
 
@@ -1706,7 +1716,7 @@ function render() {
             <button
               class="del"
               style="margin-top:12px"
-              onclick="event.stopPropagation(); removeTeam('${t.id}')"
+              onclick="event.stopPropagation(); removeTeam(${escaparHTML(JSON.stringify(String(t.id)))})"
             >
               Excluir
             </button>
@@ -1725,7 +1735,7 @@ function render() {
     jogadorTime.innerHTML =
       `<option value="">-- Time --</option>` +
       data.times
-        .map((t) => `<option value="${t.id}">${t.nome}</option>`)
+        .map((t) => `<option value="${t.id}">${escaparHTML(t.nome)}</option>`)
         .join("");
   }
 
@@ -1739,11 +1749,11 @@ function render() {
         return `
           <tr>
             <td>${i + 1}</td>
-            <td>${j.nome}</td>
-            <td>${time?.nome || "-"}</td>
+            <td>${escaparHTML(j.nome)}</td>
+            <td>${escaparHTML(time?.nome || "-")}</td>
             <td>${j.gols}</td>
             <td>
-              <button class="del" onclick="delJogador(${j.id})">
+              <button class="del" onclick="delJogador(${Number(j.id)})">
                 Excluir
               </button>
             </td>
@@ -1763,9 +1773,9 @@ function render() {
               <div class="historico-item">
                 <h4 class="destaque">🏆 Temporada ${h.temporada}</h4>
 
-                <p>Campeão: ${h.campeao?.nome || "-"}</p>
+                <p>Campeão: ${escaparHTML(h.campeao?.nome || "-")}</p>
 
-                <p>Vice: ${h.vice?.nome || "-"}</p>
+                <p>Vice: ${escaparHTML(h.vice?.nome || "-")}</p>
 
                 <p>
                   Artilheiro:
@@ -1777,12 +1787,12 @@ function render() {
                 </p>
 
                 <p>
-                  Ataque: ${h.melhorAtaque?.nome || "-"}
+                  Ataque: ${escaparHTML(h.melhorAtaque?.nome || "-")}
                   |
-                  Defesa: ${h.melhorDefesa?.nome || "-"}
+                  Defesa: ${escaparHTML(h.melhorDefesa?.nome || "-")}
                 </p>
 
-                <small>${h.dataFim || ""}</small>
+                <small>${escaparHTML(h.dataFim || "")}</small>
 
                 ${
                   h.arquivo
@@ -1837,7 +1847,7 @@ function renderTabelasAba() {
 
         html += `
           <div class="card">
-            <span class="fase-badge">${fase.nome} — ${grupo}</span>
+            <span class="fase-badge">${escaparHTML(fase.nome)} — ${escaparHTML(grupo)}</span>
 
             <table>
               <thead>
@@ -1861,7 +1871,7 @@ function renderTabelasAba() {
                     (t, i) => `
                     <tr>
                       <td>${i + 1}</td>
-                      <td>${t.nome}</td>
+                      <td>${escaparHTML(t.nome)}</td>
                       <td>${t.pts}</td>
                       <td>${t.j}</td>
                       <td>${t.v}</td>
@@ -1897,11 +1907,11 @@ function renderTabelasAba() {
 
     html += `
       <div class="card">
-        <span class="fase-badge">${fase.nome}</span>
+        <span class="fase-badge">${escaparHTML(fase.nome)}</span>
 
         ${
           concluida && tabela[0]
-            ? `<div class="chave-campeao">🏆 CAMPEÃO: ${tabela[0].nome}</div>`
+            ? `<div class="chave-campeao">🏆 CAMPEÃO: ${escaparHTML(tabela[0].nome)}</div>`
             : ""
         }
 
@@ -1941,7 +1951,7 @@ function renderTabelasAba() {
                 return `
                   <tr class="${pos}">
                     <td>${i + 1}</td>
-                    <td>${t.nome}</td>
+                    <td>${escaparHTML(t.nome)}</td>
                     <td>${t.pts}</td>
                     <td>${t.j}</td>
                     <td>${t.v}</td>
@@ -1974,7 +1984,7 @@ function renderTabelasAba() {
       if (campeao) {
         html += `
           <div class="card">
-            <div class="chave-campeao">🏆 CAMPEÃO: ${campeao.nome}</div>
+            <div class="chave-campeao">🏆 CAMPEÃO: ${escaparHTML(campeao.nome)}</div>
           </div>
         `;
       }
@@ -2004,7 +2014,7 @@ function renderRodadasAba() {
   data.campeonato.fases.forEach((fase, fIdx) => {
     html += `
       <div style="margin-bottom:24px">
-        <span class="fase-badge">${fase.nome}</span>
+        <span class="fase-badge">${escaparHTML(fase.nome)}</span>
     `;
 
     if (fase.tipo === "PONTOS_CORRIDOS") {
@@ -2012,7 +2022,7 @@ function renderRodadasAba() {
         html += `
           <div class="rodada">
             <h3>
-              ${rodada.grupo ? rodada.grupo + " - " : ""}
+              ${rodada.grupo ? escaparHTML(rodada.grupo) + " - " : ""}
               Rodada ${rodada.numero}
             </h3>
         `;
@@ -2077,7 +2087,7 @@ function renderRodadasAba() {
 
         html += `
           <div class="rodada" style="border-left:4px solid var(--primary)">
-            <h3 style="color:var(--primary)">🔥 ${etapa.nome}</h3>
+            <h3 style="color:var(--primary)">🔥 ${escaparHTML(etapa.nome)}</h3>
         `;
 
         jogos.forEach((jogo) => {
@@ -2099,7 +2109,7 @@ function renderRodadasAba() {
 
           html += `
             <div class="jogo-info">
-              <span>${nomeCasa}</span>
+              <span>${escaparHTML(nomeCasa)}</span>
 
               <span class="placar">
                 ${
@@ -2109,7 +2119,7 @@ function renderRodadasAba() {
                 }
               </span>
 
-              <span>${nomeFora}</span>
+              <span>${escaparHTML(nomeFora)}</span>
 
               ${
                 pronto
@@ -2174,7 +2184,7 @@ function renderRodadasAba() {
                       font-weight:900
                     "
                   >
-                    ${campeao.nome}
+                    ${escaparHTML(campeao.nome)}
                   </div>
                 </div>
               `;
