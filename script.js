@@ -1319,7 +1319,7 @@ function verTemporadaArquivada(indice) {
 
   const nomeDe = (id, alternativo) => {
     const t = timesArq.find((x) => String(x.id) === String(id));
-    return t ? t.nome : alternativo || "A definir";
+    return escaparHTML(t ? t.nome : alternativo || "A definir");
   };
 
   const placar = (j) =>
@@ -1372,7 +1372,7 @@ function verTemporadaArquivada(indice) {
       (fase.rodadas || []).forEach((r) => {
         jogosHTML += `
           <div class="rodada">
-            <h3>${r.grupo ? r.grupo + " - " : ""}Rodada ${r.numero}</h3>
+            <h3>${r.grupo ? escaparHTML(r.grupo) + " - " : ""}Rodada ${escaparHTML(r.numero)}</h3>
             ${(r.jogos || []).map(linhaJogo).join("")}
           </div>
         `;
