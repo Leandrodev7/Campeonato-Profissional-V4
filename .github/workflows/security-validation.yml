@@ -35,6 +35,8 @@ jobs:
           grep -Fq "wrangler.jsonc" .assetsignore
       - name: Validate Wrangler static assets configuration
         run: node -e "const c = JSON.parse(require('node:fs').readFileSync('wrangler.jsonc', 'utf8')); if (!c.name || !c.compatibility_date || c.assets?.directory !== './') process.exit(1)"
+      - name: Validate Cloudflare deployment bundle without publishing
+        run: npx --yes wrangler@4 deploy --dry-run
       - name: Reject server-side Supabase secrets in browser code
         shell: bash
         run: |
