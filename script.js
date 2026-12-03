@@ -1418,7 +1418,7 @@ function verTemporadaArquivada(indice) {
 
   box.innerHTML = `
     <div class="card">
-      <h3 class="destaque">🏆 Temporada ${h.temporada}: detalhes</h3>
+      <h3 class="destaque">🏆 Temporada ${escaparHTML(h.temporada)}: detalhes</h3>
 
       <button onclick="fecharDetalheTemporada()">Fechar detalhes</button>
 
@@ -1735,7 +1735,7 @@ function render() {
     jogadorTime.innerHTML =
       `<option value="">-- Time --</option>` +
       data.times
-        .map((t) => `<option value="${t.id}">${escaparHTML(t.nome)}</option>`)
+        .map((t) => `<option value="${escaparHTML(t.id)}">${escaparHTML(t.nome)}</option>`)
         .join("");
   }
 
@@ -1781,7 +1781,7 @@ function render() {
                   Artilheiro:
                   ${
                     h.artilheiro
-                      ? h.artilheiro.nome + " (" + h.artilheiro.gols + ")"
+                      ? escaparHTML(h.artilheiro.nome) + " (" + escaparHTML(h.artilheiro.gols) + ")"
                       : "-"
                   }
                 </p>
@@ -2040,7 +2040,7 @@ function renderRodadasAba() {
 
           html += `
             <div class="jogo-info">
-              <span>${casa.nome}</span>
+              <span>${escaparHTML(casa.nome)}</span>
 
               <span class="placar">
                 ${
@@ -2050,7 +2050,7 @@ function renderRodadasAba() {
                 }
               </span>
 
-              <span>${fora.nome}</span>
+              <span>${escaparHTML(fora.nome)}</span>
 
               <button
                 onclick="definirJogoPontosCorridos(${fIdx}, ${rIdx}, ${jIdx})"
