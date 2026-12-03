@@ -1,0 +1,40 @@
+name: Security validation
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static-security-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript syntax
+        run: node --check script.js
+      - name: Validate Cloudflare security headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq "X-Frame-Options: DENY" _headers
+          grep -Fq "X-Content-Type-Options: nosniff" _headers
+          grep -Fq "Referrer-Policy:" _headers
+          grep -Fq "Permissions-Policy:" _headers
+          grep -Fq "Content-Security-Policy:" _headers
+      - name: Reject server-side Supabase secrets in browser code
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -Eiq 'service_role|sb_secret_[A-Za-z0-9_]+' script.js; then
+            echo "A server-side Supabase secret pattern was found in browser code."
+            exit 1
+          fi
