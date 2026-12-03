@@ -376,7 +376,10 @@ function abrirPerfil(timeId) {
 
   const forma =
     obterForma(timeId)
-      .map((r) => `<span class="bol ${r}">${r}</span>`)
+      .map((r) => {
+        const resultado = ["V", "E", "D"].includes(r) ? r : "";
+        return `<span class="bol ${resultado}">${resultado}</span>`;
+      })
       .join("") || "<span style='color:#999'>sem jogos</span>";
 
   const jog = data.jogadores.filter((j) => String(j.timeId) === idStr);
@@ -452,17 +455,17 @@ function abrirPerfil(timeId) {
     <p class="destaque">📊 Resumo Geral na Temporada</p>
 
     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0">
-      <div class="perfil-stat"><strong>${t.pts}</strong><span>PTS</span></div>
-      <div class="perfil-stat"><strong>${t.j}</strong><span>JOGOS</span></div>
-      <div class="perfil-stat"><strong>${t.v}</strong><span>VITÓRIAS</span></div>
-      <div class="perfil-stat"><strong>${t.e}</strong><span>EMPATES</span></div>
-      <div class="perfil-stat"><strong>${t.d}</strong><span>DERROTAS</span></div>
+      <div class="perfil-stat"><strong>${escaparHTML(t.pts)}</strong><span>PTS</span></div>
+      <div class="perfil-stat"><strong>${escaparHTML(t.j)}</strong><span>JOGOS</span></div>
+      <div class="perfil-stat"><strong>${escaparHTML(t.v)}</strong><span>VITÓRIAS</span></div>
+      <div class="perfil-stat"><strong>${escaparHTML(t.e)}</strong><span>EMPATES</span></div>
+      <div class="perfil-stat"><strong>${escaparHTML(t.d)}</strong><span>DERROTAS</span></div>
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 16px">
-      <div class="perfil-stat"><strong>${t.gp}</strong><span>GP</span></div>
-      <div class="perfil-stat"><strong>${t.gc}</strong><span>GC</span></div>
-      <div class="perfil-stat"><strong>${t.sg}</strong><span>SALDO</span></div>
+      <div class="perfil-stat"><strong>${escaparHTML(t.gp)}</strong><span>GP</span></div>
+      <div class="perfil-stat"><strong>${escaparHTML(t.gc)}</strong><span>GC</span></div>
+      <div class="perfil-stat"><strong>${escaparHTML(t.sg)}</strong><span>SALDO</span></div>
     </div>
 
     <p>Forma: ${forma}</p>
@@ -1696,7 +1699,7 @@ function render() {
     grid.innerHTML = tabela
       .map(
         (t, i) => `
-          <div class="time-card" onclick="abrirPerfil(${escaparHTML(JSON.stringify(String(t.id)))})">
+          <div class="time-card" onclick="abrirPerfil(decodeURIComponent(${escaparHTML(JSON.stringify(encodeURIComponent(String(t.id))))}))">
             <div class="pos">${realizados > 0 ? i + 1 + "º" : "-"}</div>
 
             <div class="nome">${escaparHTML(t.nome)}</div>
@@ -1716,7 +1719,7 @@ function render() {
             <button
               class="del"
               style="margin-top:12px"
-              onclick="event.stopPropagation(); removeTeam(${escaparHTML(JSON.stringify(String(t.id)))})"
+              onclick="event.stopPropagation(); removeTeam(decodeURIComponent(${escaparHTML(JSON.stringify(encodeURIComponent(String(t.id))))}))"
             >
               Excluir
             </button>
@@ -1936,7 +1939,10 @@ function renderTabelasAba() {
             ${tabela
               .map((t, i) => {
                 const forma = obterForma(t.id)
-                  .map((r) => `<span class="bol ${r}">${r}</span>`)
+                  .map((r) => {
+                    const resultado = ["V", "E", "D"].includes(r) ? r : "";
+                    return `<span class="bol ${resultado}">${resultado}</span>`;
+                  })
                   .join("");
 
                 const pos =
