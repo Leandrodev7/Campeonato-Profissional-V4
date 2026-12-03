@@ -1,4 +1,17 @@
-# Arquivos de desenvolvimento e metadados que não devem ser publicados como assets
+# Arquivos de desenvolvimento
+.DS_Store
+*.tmp
+*.bak
+*.log
+*.pfx
+*.p12
+*.key
+*.pem
+.env*
+**/node_modules/**
+node_modules/
+**/.git/**
+.git/ e metadados que não devem ser publicados como assets
 README.md
 wrangler.jsonc
 desktop.ini
