@@ -1,32 +1,24 @@
-# Arquivos de desenvolvimento
-.DS_Store
-*.tmp
-*.bak
-*.log
-*.pfx
-*.p12
-*.key
-*.pem
-.env*
-**/node_modules/**
-node_modules/
+# Arquivos de desenvolvimento, metadados e segredos locais
+.git/
 **/.git/**
-.git/ e metadados que não devem ser publicados como assets
-README.md
-wrangler.jsonc
-desktop.ini
-folderico-fld_0c45c753.ico
+node_modules/
+**/node_modules/**
 .github/
 .vscode/
 .wrangler/
 .dev.vars*
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+*.bak
+*.tmp
 *.map
+.DS_Store
+README.md
+wrangler.jsonc
+desktop.ini
+folderico-fld_0c45c753.ico
 .assetsignore
-
-# Validado pelo workflow security-validation
-
-# Wrangler configuration is intentionally not published
-
-# Dry-run do Wrangler validado em CI
-
-# Metadados do Git e arquivos locais nunca sao publicados
