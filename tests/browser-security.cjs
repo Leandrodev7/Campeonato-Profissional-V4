@@ -82,8 +82,11 @@ const server = http.createServer((req, res) => {
     const mock = "window.__xss = 0; const dados = " + JSON.stringify(dados) + "; window.supabase = { createClient: () => ({ auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { dados, updated_at: '2026-12-04T00:00:00Z' }, error: null }) }) }) }) }) };";
     await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", (route) => route.fulfill({ status: 200, contentType: "application/javascript", body: mock }));
     await page.goto("http://127.0.0.1:" + server.address().port + "/", { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("#timesGrid .time-card");
-    await page.waitForSelector("#listaHistorico [data-dynamic-action='view-season']");
+
+    // Os cartões ficam em abas inicialmente ocultas. Abra cada aba antes
+    // de aguardar seus elementos visíveis, como um usuário faria na interface.
+    await page.locator('.tab-btn[data-tab-target="times"]').click();
+    await page.locator("#timesGrid .time-card").first().waitFor({ state: "visible" });
 
     const initial = await page.evaluate(() => ({
       injected: document.querySelectorAll("#timesGrid img, #timesGrid svg, #rankingArtilheiros img, #listaHistorico img, #listaHistorico svg").length,
@@ -100,6 +103,8 @@ const server = http.createServer((req, res) => {
     await page.waitForFunction(() => document.getElementById("perfilTime")?.classList.contains("active"));
     assert.equal(await page.locator("#conteudoPerfil img, #conteudoPerfil svg").count(), 0);
 
+    await page.locator('.tab-btn[data-tab-target="temporadas"]').click();
+    await page.locator("#listaHistorico [data-dynamic-action='view-season']").first().waitFor({ state: "visible" });
     await page.locator("#listaHistorico [data-dynamic-action='view-season']").first().click();
     await page.waitForSelector("#detalheTemporada");
     assert.equal(await page.locator("#detalheTemporada img, #detalheTemporada svg").count(), 0);
