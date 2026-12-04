@@ -1446,7 +1446,7 @@ function verTemporadaArquivada(indice) {
     <div class="card">
       <h3 class="destaque">🏆 Temporada ${escaparHTML(h.temporada)}: detalhes</h3>
 
-      <button onclick="fecharDetalheTemporada()">Fechar detalhes</button>
+      <button data-dynamic-action="close-season">Fechar detalhes</button>
 
       <h4 class="destaque" style="margin-top:16px">Classificação final</h4>
       ${tabelaHTML}
@@ -1729,7 +1729,7 @@ function render() {
     grid.innerHTML = tabela
       .map(
         (t, i) => `
-          <div class="time-card" onclick="abrirPerfil(decodeURIComponent(${escaparHTML(JSON.stringify(encodeURIComponent(String(t.id))))}))">
+          <div class="time-card" data-dynamic-action="open-team" data-team-id="${escaparHTML(t.id)}">
             <div class="pos">${realizados > 0 ? i + 1 + "º" : "-"}</div>
 
             <div class="nome">${escaparHTML(t.nome)}</div>
@@ -1749,7 +1749,7 @@ function render() {
             <button
               class="del"
               style="margin-top:12px"
-              onclick="event.stopPropagation(); removeTeam(decodeURIComponent(${escaparHTML(JSON.stringify(encodeURIComponent(String(t.id))))}))"
+              data-dynamic-action="remove-team" data-team-id="${escaparHTML(t.id)}"
             >
               Excluir
             </button>
@@ -1786,7 +1786,7 @@ function render() {
             <td>${escaparHTML(time?.nome || "-")}</td>
             <td>${escaparHTML(j.gols)}</td>
             <td>
-              <button class="del" onclick="delJogador(${Number(j.id)})">
+              <button class="del" data-dynamic-action="delete-player" data-player-id="${Number(j.id)}">
                 Excluir
               </button>
             </td>
@@ -1829,14 +1829,14 @@ function render() {
 
                 ${
                   h.arquivo
-                    ? `<br><button onclick="verTemporadaArquivada(${i})">Ver classificação e jogos</button>`
+                    ? `<br><button data-dynamic-action="view-season" data-season-index="${i}">Ver classificação e jogos</button>`
                     : `<br><small style="color:#8b949e">Só o resumo foi guardado (encerrada antes do arquivo completo).</small>`
                 }
                 <br>
                 <button
                   class="del"
                   style="margin-top:8px"
-                  onclick="excluirTemporadaHistorico(${i})"
+                  data-dynamic-action="delete-season" data-season-index="${i}"
                 >
                   Excluir temporada
                 </button>
@@ -2089,7 +2089,7 @@ function renderRodadasAba() {
               <span>${escaparHTML(fora.nome)}</span>
 
               <button
-                onclick="definirJogoPontosCorridos(${fIdx}, ${rIdx}, ${jIdx})"
+                data-dynamic-action="edit-round-match" data-phase-index="${fIdx}" data-round-index="${rIdx}" data-match-index="${jIdx}"
               >
                 Editar
               </button>
@@ -2105,7 +2105,7 @@ function renderRodadasAba() {
           <button
             class="gold"
             style="width:100%;padding:14px;margin-top:10px"
-            onclick="promoverGruposParaMataMata()"
+            data-dynamic-action="promote-groups"
           >
             🚀 Promover Classificados dos Grupos para o Mata-Mata
           </button>
@@ -2161,7 +2161,7 @@ function renderRodadasAba() {
                 pronto
                   ? `
                     <button
-                      onclick="definirJogoMataMata(${fIdx}, ${eIdx}, ${indice})"
+                      data-dynamic-action="edit-knockout-match" data-phase-index="${fIdx}" data-stage-index="${eIdx}" data-match-index="${indice}"
                     >
                       ${jogo.golsCasa === null ? "Definir" : "Editar"}
                     </button>
@@ -2357,17 +2357,17 @@ function criarBarraNuvem() {
 
     /* Modo leitura: esconde os botões que alteram dados (visitantes) */
     body.modo-leitura button.del,
-    body.modo-leitura [onclick*="addTeam("],
-    body.modo-leitura [onclick*="removeTeam("],
-    body.modo-leitura [onclick*="gerarCampeonatoCompleto("],
-    body.modo-leitura [onclick*="definirJogoPontosCorridos("],
-    body.modo-leitura [onclick*="definirJogoMataMata("],
-    body.modo-leitura [onclick*="promoverGruposParaMataMata("],
-    body.modo-leitura [onclick*="addJogador("],
-    body.modo-leitura [onclick*="delJogador("],
-    body.modo-leitura [onclick*="encerrarTemporada("],
-    body.modo-leitura [onclick*="importarDados("],
-    body.modo-leitura [onclick*="comecarNovo("] {
+    body.modo-leitura [data-dynamic-action="add-team"],
+    body.modo-leitura [data-dynamic-action="remove-team"],
+    body.modo-leitura [data-dynamic-action="generate-championship"],
+    body.modo-leitura [data-dynamic-action="edit-round-match"],
+    body.modo-leitura [data-dynamic-action="edit-knockout-match"],
+    body.modo-leitura [data-dynamic-action="promote-groups"],
+    body.modo-leitura [data-dynamic-action="add-player"],
+    body.modo-leitura [data-dynamic-action="delete-player"],
+    body.modo-leitura [data-dynamic-action="end-season"],
+    body.modo-leitura [data-dynamic-action="import-data"],
+    body.modo-leitura [data-dynamic-action="new-championship"] {
       display: none !important;
     }
   `;
@@ -2712,5 +2712,62 @@ async function iniciarNuvem() {
   });
 }
 
+
+function inicializarAcoesDinamicas() {
+  document.addEventListener("click", (event) => {
+    const alvo = event.target?.closest?.("[data-dynamic-action]");
+    if (!alvo) return;
+
+    const acao = alvo.dataset.dynamicAction;
+    const indice = (chave) => {
+      const valor = Number(alvo.dataset[chave]);
+      return Number.isSafeInteger(valor) && valor >= 0 ? valor : null;
+    };
+
+    if (acao !== "open-team") event.stopPropagation();
+
+    switch (acao) {
+      case "open-team":
+        if (alvo.dataset.teamId != null) abrirPerfil(alvo.dataset.teamId);
+        break;
+      case "remove-team":
+        if (alvo.dataset.teamId != null) removeTeam(alvo.dataset.teamId);
+        break;
+      case "delete-player": {
+        const id = Number(alvo.dataset.playerId);
+        if (Number.isSafeInteger(id)) delJogador(id);
+        break;
+      }
+      case "view-season": {
+        const i = indice("seasonIndex");
+        if (i !== null) verTemporadaArquivada(i);
+        break;
+      }
+      case "delete-season": {
+        const i = indice("seasonIndex");
+        if (i !== null) excluirTemporadaHistorico(i);
+        break;
+      }
+      case "edit-round-match": {
+        const f = indice("phaseIndex"), r = indice("roundIndex"), j = indice("matchIndex");
+        if (f !== null && r !== null && j !== null) definirJogoPontosCorridos(f, r, j);
+        break;
+      }
+      case "promote-groups":
+        promoverGruposParaMataMata();
+        break;
+      case "edit-knockout-match": {
+        const f = indice("phaseIndex"), e = indice("stageIndex"), j = indice("matchIndex");
+        if (f !== null && e !== null && j !== null) definirJogoMataMata(f, e, j);
+        break;
+      }
+      case "close-season":
+        fecharDetalheTemporada();
+        break;
+    }
+  });
+}
+
+inicializarAcoesDinamicas();
 render();
 iniciarNuvem();
