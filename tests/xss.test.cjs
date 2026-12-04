@@ -24,3 +24,15 @@ test("escaparHTML trata valores nulos e tipos não textuais", () => {
   assert.equal(escaparHTML(123), "123");
   assert.equal(escaparHTML(false), "false");
 });
+
+
+test("renderizações dinâmicas não usam handlers JavaScript inline", () => {
+  assert.doesNotMatch(source, /\\bonclick\\s*=/i);
+  assert.match(source, /data-dynamic-action=/);
+});
+
+test("a CSP não libera execução de handlers inline", () => {
+  const headers = fs.readFileSync("_headers", "utf8");
+  assert.doesNotMatch(headers, /script-src-attr\\s+'unsafe-inline'/i);
+  assert.match(headers, /script-src 'self' https:\\/\\/cdn\\.jsdelivr\\.net/);
+});
