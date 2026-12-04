@@ -4,7 +4,7 @@
    (Project Settings > API):
    - Project URL
    - chave "anon public" (ou "publishable", conforme o painel)
-   NUNCA cole a chave service_role / secret aqui.
+   NUNCA cole credenciais administrativas neste arquivo.
    ===================================================== */
 const SUPABASE_URL = "https://yiprhfetaimulzqvoukq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_zyCootX0dUUaLAfP0Gp0kg_4MlsBGJ5";
