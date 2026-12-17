@@ -44,6 +44,16 @@ let ultimaAtualizacaoServidor = null;
 let enviando = false;
 let reenviar = false;
 
+// Verificação de interface. A autorização efetiva continua no RLS do Supabase.
+const EMAIL_ADMINISTRADOR = "leandromassuquetto@gmail.com";
+
+function ehUsuarioAdministrador(usuario) {
+  return (
+    typeof usuario?.email === "string" &&
+    usuario.email.trim().toLowerCase() === EMAIL_ADMINISTRADOR
+  );
+}
+
 function escaparHTML(valor) {
   return String(valor ?? "").replace(/[&<>"']/g, (caractere) => ({
     "&": "&amp;",
@@ -2506,6 +2516,14 @@ async function fazerLogin() {
       return;
     }
 
+    if (!ehUsuarioAdministrador(resp.data?.user)) {
+      await supa.auth.signOut();
+      ehAdmin = false;
+      aplicarModo();
+      erro.textContent = "Esta conta não tem permissão de administrador.";
+      return;
+    }
+
     ehAdmin = true;
     fecharLogin();
     aplicarModo();
@@ -2687,10 +2705,10 @@ async function iniciarNuvem() {
 
   const sessao = await supa.auth.getSession();
 
-  ehAdmin = !!(sessao.data && sessao.data.session);
+  ehAdmin = ehUsuarioAdministrador(sessao.data?.session?.user);
 
   supa.auth.onAuthStateChange((evento, novaSessao) => {
-    ehAdmin = !!novaSessao;
+    ehAdmin = ehUsuarioAdministrador(novaSessao?.user);
     aplicarModo();
   });
 
