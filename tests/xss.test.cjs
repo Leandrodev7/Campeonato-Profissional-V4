@@ -39,7 +39,7 @@ test("a CSP não libera execução de handlers inline", () => {
 });
 
 test("somente a conta administradora recebe controles de edição", () => {
-  const match = source.match(/function ehUsuarioAdministrador\\(usuario\\) \\{[\\s\\S]*?\\n\\}/);
+  const match = source.match(/function ehUsuarioAdministrador\(usuario\) \{[\s\S]*?\n\}/);
   assert.ok(match, "A verificação da conta administradora deve existir.");
   const contexto = vm.createContext({});
   vm.runInContext(match[0], contexto);
@@ -53,7 +53,7 @@ test("somente a conta administradora recebe controles de edição", () => {
 });
 
 test("a sessão Supabase não é tratada como administradora sem validar a conta", () => {
-  assert.match(source, /ehUsuarioAdministrador\\(sessao\\.data\\?\\.session\\?\\.user\\)/);
-  assert.match(source, /ehUsuarioAdministrador\\(novaSessao\\?\\.user\\)/);
-  assert.match(source, /ehUsuarioAdministrador\\(resp\\.data\\?\\.user\\)/);
+  assert.match(source, /ehUsuarioAdministrador\(sessao\.data\?\.session\?\.user\)/);
+  assert.match(source, /ehUsuarioAdministrador\(novaSessao\?\.user\)/);
+  assert.match(source, /ehUsuarioAdministrador\(resp\.data\?\.user\)/);
 });
