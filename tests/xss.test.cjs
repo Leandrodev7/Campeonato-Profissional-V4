@@ -41,7 +41,9 @@ test("a CSP não libera execução de handlers inline", () => {
 test("somente a conta administradora recebe controles de edição", () => {
   const match = source.match(/function ehUsuarioAdministrador\(usuario\) \{[\s\S]*?\n\}/);
   assert.ok(match, "A verificação da conta administradora deve existir.");
-  const contexto = vm.createContext({});
+  const contexto = vm.createContext({
+    EMAIL_ADMINISTRADOR: "leandromassuquetto@gmail.com",
+  });
   vm.runInContext(match[0], contexto);
   const verificar = vm.runInContext("ehUsuarioAdministrador", contexto);
 
