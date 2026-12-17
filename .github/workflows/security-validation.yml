@@ -1,0 +1,68 @@
+name: Security validation
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-security-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript syntax
+        run: node --check script.js
+      - name: Run XSS escaping regression tests
+        run: node --test tests/xss.test.cjs
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser XSS and interaction tests
+        run: node tests/browser-security.cjs
+      - name: Validate Cloudflare security headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq "X-Frame-Options: DENY" _headers
+          grep -Fq "X-Content-Type-Options: nosniff" _headers
+          grep -Fq "Referrer-Policy: strict-origin-when-cross-origin" _headers
+          grep -Fq "Permissions-Policy:" _headers
+          grep -Fq "Content-Security-Policy:" _headers
+          grep -Fq "object-src 'none'" _headers
+          grep -Fq "base-uri 'self'" _headers
+          grep -Fq "frame-ancestors 'none'" _headers
+          grep -Fq "upgrade-insecure-requests" _headers
+          test -f .assetsignore
+          grep -Fxq "*" .assetsignore
+          grep -Fxq "!index.html" .assetsignore
+          grep -Fxq "!script.js" .assetsignore
+          grep -Fxq "!style.css" .assetsignore
+          grep -Fxq "!sitemap.xml" .assetsignore
+          grep -Fxq "!_headers" .assetsignore
+      - name: Validate Wrangler static assets configuration
+        run: node -e "const c = JSON.parse(require('node:fs').readFileSync('wrangler.jsonc', 'utf8')); if (!c.name || !c.compatibility_date || c.assets?.directory !== './') process.exit(1)"
+      - name: Validate Cloudflare deployment bundle without publishing
+        run: npx --yes wrangler@4.170.0 deploy --dry-run
+      - name: Reject server-side Supabase secrets in public source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -Eiq 'sb_secret_[A-Za-z0-9_]+|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY' index.html script.js style.css; then
+            echo "A server-side Supabase secret pattern was found in public source files."
+            exit 1
+          fi

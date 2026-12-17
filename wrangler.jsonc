@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "campeonato-profissional-v4",
+  "compatibility_date": "2026-12-03",
+  "previews": {},
+  "assets": {
+    "directory": "./"
+  }
+}
