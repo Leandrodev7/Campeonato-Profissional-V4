@@ -86,7 +86,7 @@ const server = http.createServer((req, res) => {
     const source = fs.readFileSync(path.join(root, "script.js"), "utf8");
     assert.match(source, /supabase-js@2\.120\.1\/dist\/umd\/supabase\.js/);
     assert.doesNotMatch(source, /console\.error\s*\(/);
-    assert.match(source, /function validarDadosImportados\\(/);
+    assert.match(source, /function validarDadosImportados\(/);
 
     const importValidation = await page.evaluate(() => {
       let rejectedMalformed = false;
