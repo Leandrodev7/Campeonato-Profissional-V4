@@ -84,8 +84,8 @@ const server = http.createServer((req, res) => {
     await page.goto("http://127.0.0.1:" + server.address().port + "/", { waitUntil: "domcontentloaded" });
 
     const source = fs.readFileSync(path.join(root, "script.js"), "utf8");
-    assert.match(source, /supabase-js@2\\.120\\.1\\/dist\\/umd\\/supabase\\.js/);
-    assert.doesNotMatch(source, /console\\.error\\s*\\(/);
+    assert.match(source, /supabase-js@2\.120\.1\/dist\/umd\/supabase\.js/);
+    assert.doesNotMatch(source, /console\.error\s*\(/);
     assert.match(source, /function validarDadosImportados\\(/);
 
     const importValidation = await page.evaluate(() => {
