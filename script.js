@@ -2661,13 +2661,16 @@ async function enviarParaServidor() {
         dados: data,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", LINHA_ID);
+      .eq("id", LINHA_ID)
+      .select("id");
 
     if (resp.error) {
       console.error(resp.error);
       atualizarBarra("⚠️ Erro ao salvar no servidor");
+    } else if (!resp.data || resp.data.length === 0) {
+      // O RLS pode rejeitar a alteração sem retornar erro explícito.
+      atualizarBarra("⚠️ Sem permissão para salvar");
     } else {
-      // UPDATE sem SELECT de retorno: a leitura direta da tabela foi revogada.
       atualizarBarra("✅ Salvo no servidor");
       setTimeout(() => atualizarBarra(), 2500);
     }
