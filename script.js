@@ -8,7 +8,8 @@
    ===================================================== */
 const SUPABASE_URL = "https://yiprhfetaimulzqvoukq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_zyCootX0dUUaLAfP0Gp0kg_4MlsBGJ5";
-const TABELA = "campeonato";
+const TABELA_LEITURA = "campeonato_publico";
+const TABELA_ESCRITA = "campeonato";
 const LINHA_ID = 1;
 
 const STORAGE_KEY = "campeonato_profissional_v23";
@@ -2555,8 +2556,8 @@ async function carregarDoServidor(forcar = false) {
 
   try {
     const resp = await supa
-      .from(TABELA)
-      .select("dados, updated_at")
+      .from(TABELA_LEITURA)
+      .select("id, dados")
       .eq("id", LINHA_ID)
       .maybeSingle();
 
@@ -2573,14 +2574,16 @@ async function carregarDoServidor(forcar = false) {
       return;
     }
 
-    // Visitante: se nada mudou desde a última leitura, não faz nada
-    if (!forcar && linha.updated_at === ultimaAtualizacaoServidor) {
+    const dadosServidor = linha.dados || {};
+    const versaoDadosServidor = JSON.stringify(dadosServidor);
+
+    // A view pública não expõe updated_at. Comparamos o JSON recebido
+    // para detectar alterações sem consultar a tabela original.
+    if (!forcar && versaoDadosServidor === ultimaAtualizacaoServidor) {
       return;
     }
 
-    ultimaAtualizacaoServidor = linha.updated_at;
-
-    const dadosServidor = linha.dados || {};
+    ultimaAtualizacaoServidor = versaoDadosServidor;
     const servidorVazio = Object.keys(dadosServidor).length === 0;
 
     if (servidorVazio) {
@@ -2653,7 +2656,7 @@ async function enviarParaServidor() {
     atualizarBarra("⏳ Salvando...");
 
     const resp = await supa
-      .from(TABELA)
+      .from(TABELA_ESCRITA)
       .update({
         dados: data,
         updated_at: new Date().toISOString(),
@@ -2665,7 +2668,7 @@ async function enviarParaServidor() {
       console.error(resp.error);
       atualizarBarra("⚠️ Erro ao salvar no servidor");
     } else if (!resp.data || resp.data.length === 0) {
-      // O banco recusou a gravação em silêncio (regra de acesso)
+      // O RLS pode rejeitar a alteração sem retornar erro explícito.
       atualizarBarra("⚠️ Sem permissão para salvar");
     } else {
       atualizarBarra("✅ Salvo no servidor");
