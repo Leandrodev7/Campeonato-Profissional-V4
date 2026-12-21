@@ -80,8 +80,42 @@ const server = http.createServer((req, res) => {
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage();
     const mock = "window.__xss = 0; const dados = " + JSON.stringify(dados) + "; window.supabase = { createClient: () => ({ auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { dados, updated_at: '2026-12-04T00:00:00Z' }, error: null }) }) }) }) }) };";
-    await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", (route) => route.fulfill({ status: 200, contentType: "application/javascript", body: mock }));
+    await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js", (route) => route.fulfill({ status: 200, contentType: "application/javascript", body: mock }));
     await page.goto("http://127.0.0.1:" + server.address().port + "/", { waitUntil: "domcontentloaded" });
+
+    const source = fs.readFileSync(path.join(root, "script.js"), "utf8");
+    assert.match(source, /supabase-js@2\\.120\\.1\\/dist\\/umd\\/supabase\\.js/);
+    assert.doesNotMatch(source, /console\\.error\\s*\\(/);
+    assert.match(source, /function validarDadosImportados\\(/);
+
+    const importValidation = await page.evaluate(() => {
+      let rejectedMalformed = false;
+      try {
+        validarDadosImportados({ times: "não é uma lista" });
+      } catch {
+        rejectedMalformed = true;
+      }
+
+      const valid = validarDadosImportados({
+        temporadaAtual: "2026",
+        times: [],
+        jogadores: [],
+        historico: [],
+        campeonato: { fases: [] },
+      });
+
+      return {
+        rejectedMalformed,
+        acceptedValid: Array.isArray(valid.times),
+      };
+    });
+    assert.equal(importValidation.rejectedMalformed, true);
+    assert.equal(importValidation.acceptedValid, true);
+
+    const privacyNotice = await page.locator(".privacy-note").textContent();
+    assert.match(privacyNotice, /armazenamento local/i);
+    assert.match(privacyNotice, /publicamente/i);
+    assert.match(privacyNotice, /Supabase/i);
 
     // Os cartões ficam em abas inicialmente ocultas. Abra cada aba antes
     // de aguardar seus elementos visíveis, como um usuário faria na interface.
