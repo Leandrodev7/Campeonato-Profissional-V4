@@ -38,6 +38,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          grep -Fq "Strict-Transport-Security: max-age=31536000" _headers
           grep -Fq "X-Frame-Options: DENY" _headers
           grep -Fq "X-Content-Type-Options: nosniff" _headers
           grep -Fq "Referrer-Policy: strict-origin-when-cross-origin" _headers
@@ -47,6 +48,9 @@ jobs:
           grep -Fq "base-uri 'self'" _headers
           grep -Fq "frame-ancestors 'none'" _headers
           grep -Fq "upgrade-insecure-requests" _headers
+          grep -Fq 'name="referrer"' index.html
+          grep -Fq 'class="privacy-note"' index.html
+          grep -Fq "supabase-js@2.120.1/dist/umd/supabase.js" script.js
           test -f .assetsignore
           grep -Fxq "*" .assetsignore
           grep -Fxq "!index.html" .assetsignore

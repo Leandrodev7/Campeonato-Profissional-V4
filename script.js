@@ -31,7 +31,6 @@ try {
   }
 } catch (erro) {
   armazenamentoLocalCorrompido = true;
-  console.error("Os dados locais não puderam ser lidos. O conteúdo original foi preservado.", erro);
 }
 
 /* Estado da nuvem */
@@ -123,6 +122,60 @@ function validarEstrutura() {
   });
 }
 
+function validarDadosImportados(valor) {
+  const ehObjeto = (item) =>
+    item !== null && typeof item === "object" && !Array.isArray(item);
+
+  if (!ehObjeto(valor)) {
+    throw new Error("O arquivo não contém um objeto de campeonato válido.");
+  }
+
+  if (
+    valor.temporadaAtual !== undefined &&
+    !["string", "number"].includes(typeof valor.temporadaAtual)
+  ) {
+    throw new Error("A temporada informada no arquivo é inválida.");
+  }
+
+  for (const campo of ["times", "jogadores", "historico"]) {
+    if (valor[campo] !== undefined && !Array.isArray(valor[campo])) {
+      throw new Error("A estrutura do campo " + campo + " é inválida.");
+    }
+
+    if (
+      Array.isArray(valor[campo]) &&
+      valor[campo].some((item) => !ehObjeto(item))
+    ) {
+      throw new Error("Há registros inválidos no campo " + campo + ".");
+    }
+  }
+
+  if (valor.campeonato !== undefined && !ehObjeto(valor.campeonato)) {
+    throw new Error("A estrutura do campeonato é inválida.");
+  }
+
+  const fases = valor.campeonato?.fases;
+  if (fases !== undefined && !Array.isArray(fases)) {
+    throw new Error("A lista de fases do campeonato é inválida.");
+  }
+
+  if (Array.isArray(fases)) {
+    for (const fase of fases) {
+      if (!ehObjeto(fase)) {
+        throw new Error("Foi encontrada uma fase inválida no arquivo.");
+      }
+
+      for (const campo of ["rodadas", "etapas"]) {
+        if (fase[campo] !== undefined && !Array.isArray(fase[campo])) {
+          throw new Error("A estrutura de " + campo + " está inválida.");
+        }
+      }
+    }
+  }
+
+  return valor;
+}
+
 validarEstrutura();
 
 function save() {
@@ -197,14 +250,12 @@ function baixarBackupAutomatico(motivo) {
 
     return true;
   } catch (erro) {
-    console.error("Não foi possível gerar o backup automático:", erro);
     return false;
   } finally {
     if (a?.parentNode) {
       try {
         a.parentNode.removeChild(a);
       } catch (erro) {
-        console.error("Não foi possível remover o link temporário do backup:", erro);
       }
     }
   }
@@ -1523,17 +1574,15 @@ async function importarDados() {
     const dadosAnteriores = data;
 
     try {
-      const novo = JSON.parse(e.target.result);
-
-      if (!novo || typeof novo !== "object" || Array.isArray(novo)) {
-        throw new Error("O arquivo não contém dados válidos.");
-      }
+      const novo = validarDadosImportados(JSON.parse(e.target.result));
 
       if (!confirm("Substituir todos os dados do sistema pelo backup?")) {
         return;
       }
 
-      baixarBackupAutomatico("antes_de_importar");
+      if (!baixarBackupAutomatico("antes_de_importar")) {
+        throw new Error("Não foi possível criar o backup de segurança.");
+      }
 
       data = novo;
       validarEstrutura();
@@ -1563,11 +1612,10 @@ async function importarDados() {
       alert("Backup importado e salvo no servidor!");
     } catch (erro) {
       data = dadosAnteriores;
-      console.error("Erro na importação:", erro);
 
       alert(
         "A importação não foi concluída.\n\n" +
-          (erro.message || "Verifique o console para mais detalhes."),
+          "Confira o formato do arquivo e tente novamente.",
       );
     }
   };
@@ -1608,7 +1656,6 @@ function comecarNovo() {
     try {
       backupDisparado = baixarBackupAutomatico("antes_de_apagar_tudo");
     } catch (erro) {
-      console.error("Não foi possível iniciar o backup antes de apagar os dados:", erro);
     }
 
     if (!backupDisparado) {
@@ -2259,7 +2306,8 @@ function carregarBibliotecaSupabase() {
     }
 
     const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js";
+    s.crossOrigin = "anonymous";
     s.onload = resolve;
     s.onerror = () => reject(new Error("Falha ao carregar o Supabase"));
     document.head.appendChild(s);
@@ -2512,7 +2560,6 @@ async function fazerLogin() {
     });
 
     if (resp.error) {
-      console.error(resp.error);
       erro.textContent = "Não foi possível entrar. Confira e-mail e senha.";
       return;
     }
@@ -2531,7 +2578,6 @@ async function fazerLogin() {
 
     await carregarDoServidor(true);
   } catch (err) {
-    console.error(err);
     erro.textContent = "Erro de conexão. Tente de novo.";
   }
 }
@@ -2542,7 +2588,6 @@ async function fazerLogout() {
   try {
     await supa.auth.signOut();
   } catch (err) {
-    console.error(err);
   }
 
   ehAdmin = false;
@@ -2562,7 +2607,6 @@ async function carregarDoServidor(forcar = false) {
       .maybeSingle();
 
     if (resp.error) {
-      console.error(resp.error);
       atualizarBarra("⚠️ Erro ao ler do servidor");
       return;
     }
@@ -2636,7 +2680,6 @@ async function carregarDoServidor(forcar = false) {
     render();
     atualizarBarra();
   } catch (err) {
-    console.error(err);
     atualizarBarra("⚠️ Sem conexão com o servidor");
   }
 }
@@ -2665,7 +2708,6 @@ async function enviarParaServidor() {
       .select("id");
 
     if (resp.error) {
-      console.error(resp.error);
       atualizarBarra("⚠️ Erro ao salvar no servidor");
     } else if (!resp.data || resp.data.length === 0) {
       // O RLS pode rejeitar a alteração sem retornar erro explícito.
@@ -2675,7 +2717,6 @@ async function enviarParaServidor() {
       setTimeout(() => atualizarBarra(), 2500);
     }
   } catch (err) {
-    console.error(err);
     atualizarBarra("⚠️ Sem conexão. Alteração só neste aparelho");
   } finally {
     enviando = false;
@@ -2698,7 +2739,6 @@ async function iniciarNuvem() {
   try {
     await carregarBibliotecaSupabase();
   } catch (err) {
-    console.error(err);
     nuvemAtiva = false;
     atualizarBarra("⚠️ Sem conexão com o servidor: modo local");
     return;

@@ -1737,3 +1737,12 @@ tr.pos-3 {
     justify-content: center;
   }
 }
+
+
+/* Aviso de privacidade e tratamento de dados */
+.site-footer .privacy-note {
+  max-width: 760px;
+  margin-top: 10px;
+  line-height: 1.6;
+  color: var(--muted);
+}
