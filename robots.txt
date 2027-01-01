@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://campeonato-profissional-v4.leandromassuquetto.workers.dev/sitemap.xml
